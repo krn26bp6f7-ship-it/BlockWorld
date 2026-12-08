@@ -49,5 +49,5 @@ for index = 0, 11 do
 	leaves.Shape = Enum.PartType.Ball
 end
 
-local marker = makePart("SpawnMarker", Vector4.new(4, 0.4, 4, 0).X and Vector3.new(4, 0.4, 4), Vector3.new(0, 2, 0), Color3.fromRGB(90, 200, 255), Enum.Material.Neon)
+local marker = makePart("SpawnMarker", Vector3.new(4, 0.4, 4), Vector3.new(0, 2, 0), Color3.fromRGB(90, 200, 255), Enum.Material.Neon)
 marker.CanCollide = false
