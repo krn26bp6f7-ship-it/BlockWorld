@@ -12,6 +12,7 @@ local ServerFolder = script.Parent
 local Services = ServerFolder:WaitForChild("Services")
 
 require(Services:WaitForChild("PlayerDataService"))
+require(Services:WaitForChild("WorldService"))
 require(Services:WaitForChild("ParkourService"))
 require(Services:WaitForChild("PlotService"))
 
