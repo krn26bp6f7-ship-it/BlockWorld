@@ -20,6 +20,14 @@ Config.Parkour = {
 	FinishPartName = "ParkourFinish",
 }
 
+Config.Plots = {
+	Size = Vector2.new(32, 32),
+	Height = 32,
+	MaxDistance = 64,
+	MaxOwnedParts = 500,
+	PartCost = 5,
+}
+
 Config.UI = {
 	CoinsLabel = "Coins",
 	LevelLabel = "Level",
