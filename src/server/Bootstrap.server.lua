@@ -9,15 +9,16 @@ local Config = require(Shared:WaitForChild("Config"))
 print(string.format("[%s] Server Bootstrap v%s", Config.GameName, Config.Version))
 
 local ServerFolder = script.Parent
-local PlayerDataService = require(ServerFolder:WaitForChild("Services"):WaitForChild("PlayerDataService"))
+local Services = ServerFolder:WaitForChild("Services")
+
+require(Services:WaitForChild("PlayerDataService"))
+require(Services:WaitForChild("ParkourService"))
 
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character)
 		local humanoidRootPart = character:WaitForChild("HumanoidRootPart") :: BasePart
 		humanoidRootPart.CFrame = CFrame.new(Config.Town.SpawnPosition)
 	end)
-
-	PlayerDataService.Get(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
