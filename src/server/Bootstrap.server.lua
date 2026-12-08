@@ -13,6 +13,7 @@ local Services = ServerFolder:WaitForChild("Services")
 
 require(Services:WaitForChild("PlayerDataService"))
 require(Services:WaitForChild("ParkourService"))
+require(Services:WaitForChild("PlotService"))
 
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character)

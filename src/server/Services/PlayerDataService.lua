@@ -72,4 +72,23 @@ function PlayerDataService.AddCoins(player: Player, amount: number): boolean
 	return true
 end
 
+function PlayerDataService.SpendCoins(player: Player, amount: number): boolean
+	if amount <= 0 or amount % 1 ~= 0 then
+		return false
+	end
+
+	local profile = profiles[player]
+	if not profile or profile.Coins < amount then
+		return false
+	end
+
+	profile.Coins -= amount
+	local stats = player:FindFirstChild("leaderstats")
+	local coins = stats and stats:FindFirstChild(Config.UI.CoinsLabel)
+	if coins and coins:IsA("IntValue") then
+		coins.Value = profile.Coins
+	end
+	return true
+end
+
 return PlayerDataService
