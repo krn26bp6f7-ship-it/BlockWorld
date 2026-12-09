@@ -13,34 +13,33 @@ if not Remotes then
 	Remotes.Parent = ReplicatedStorage
 end
 
-local BuyItemRemote = Remotes:FindFirstChild("BuyShopItem")
-if not BuyItemRemote then
-	BuyItemRemote = Instance.new("RemoteFunction")
-	BuyItemRemote.Name = "BuyShopItem"
-	BuyItemRemote.Parent = Remotes
+local function getOrCreateRemoteFunction(name: string): RemoteFunction
+	local remote = Remotes:FindFirstChild(name)
+	if not remote then
+		remote = Instance.new("RemoteFunction")
+		remote.Name = name
+		remote.Parent = Remotes
+	end
+	return remote :: RemoteFunction
 end
 
-local GetShopRemote = Remotes:FindFirstChild("GetShopData")
-if not GetShopRemote then
-	GetShopRemote = Instance.new("RemoteFunction")
-	GetShopRemote.Name = "GetShopData"
-	GetShopRemote.Parent = Remotes
-end
+local BuyItemRemote = getOrCreateRemoteFunction("BuyShopItem")
+local GetShopRemote = getOrCreateRemoteFunction("GetShopData")
+local EquipItemRemote = getOrCreateRemoteFunction("EquipShopItem")
 
 GetShopRemote.OnServerInvoke = function(player: Player)
 	local profile = PlayerDataService.Get(player)
-	if not profile then
-		return nil
-	end
+	if not profile then return nil end
 
 	local inventory: {[string]: boolean} = {}
-	for itemId in (profile.Inventory or {}) do
+	for itemId in profile.Inventory do
 		inventory[itemId] = true
 	end
 
 	return {
 		Coins = profile.Coins,
 		Inventory = inventory,
+		EquippedItem = profile.EquippedItem,
 	}
 end
 
@@ -59,7 +58,6 @@ BuyItemRemote.OnServerInvoke = function(player: Player, itemId: any)
 		return false, "Artikel nicht gefunden"
 	end
 
-	profile.Inventory = profile.Inventory or {}
 	if profile.Inventory[itemId] then
 		return false, "Bereits gekauft"
 	end
@@ -70,6 +68,24 @@ BuyItemRemote.OnServerInvoke = function(player: Player, itemId: any)
 
 	profile.Inventory[itemId] = true
 	return true, "Gekauft"
+end
+
+EquipItemRemote.OnServerInvoke = function(player: Player, itemId: any)
+	if typeof(itemId) ~= "string" then
+		return false, "Ungültiger Artikel"
+	end
+
+	local profile = PlayerDataService.Get(player)
+	if not profile then
+		return false, "Spielerdaten nicht geladen"
+	end
+
+	if not profile.Inventory[itemId] then
+		return false, "Artikel nicht im Inventar"
+	end
+
+	profile.EquippedItem = itemId
+	return true, "Ausgerüstet"
 end
 
 return {}
