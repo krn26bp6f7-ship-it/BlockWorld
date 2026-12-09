@@ -2,7 +2,7 @@
 
 local Config = {}
 
-Config.Version = "0.1.0"
+Config.Version = "0.2.0"
 Config.GameName = "BLOCKWORLD"
 Config.StartingCoins = 100
 Config.StartingLevel = 1
@@ -31,6 +31,29 @@ Config.Plots = {
 Config.UI = {
 	CoinsLabel = "Coins",
 	LevelLabel = "Level",
+}
+
+Config.Shop = {
+	Items = {
+		blue_building = {
+			Name = "Blaue Baumaterialien",
+			Description = "Freischaltbares blaues Bauteil",
+			Price = 50,
+			Color = Color3.fromRGB(70, 140, 240),
+		},
+		red_building = {
+			Name = "Rote Baumaterialien",
+			Description = "Freischaltbares rotes Bauteil",
+			Price = 75,
+			Color = Color3.fromRGB(235, 90, 90),
+		},
+		gold_building = {
+			Name = "Goldene Baumaterialien",
+			Description = "Exklusives goldfarbenes Bauteil",
+			Price = 150,
+			Color = Color3.fromRGB(245, 195, 70),
+		},
+	},
 }
 
 return Config
