@@ -8,7 +8,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local playerStore = DataStoreService:GetDataStore("BlockWorldPlayerData_v1")
 
-type Profile = { Coins: number, Level: number }
+type Inventory = {[string]: boolean}
+type Profile = { Coins: number, Level: number, Inventory: Inventory }
 
 local profiles: {[Player]: Profile} = {}
 local saving: {[Player]: boolean} = {}
@@ -17,6 +18,21 @@ local MAX_ATTEMPTS = 3
 
 local function validInteger(value: any): boolean
 	return typeof(value) == "number" and value == value and value >= 0 and value % 1 == 0
+end
+
+local function loadInventory(rawInventory: any): Inventory
+	local inventory: Inventory = {}
+	if typeof(rawInventory) ~= "table" then
+		return inventory
+	end
+
+	for itemId, owned in rawInventory do
+		if typeof(itemId) == "string" and owned == true and Config.Shop.Items[itemId] ~= nil then
+			inventory[itemId] = true
+		end
+	end
+
+	return inventory
 end
 
 local function createStats(player: Player, profile: Profile)
@@ -48,11 +64,13 @@ local function loadProfile(player: Player): boolean
 			local profile: Profile = {
 				Coins = Config.StartingCoins,
 				Level = Config.StartingLevel,
+				Inventory = {},
 			}
 
 			if typeof(data) == "table" then
 				if validInteger(data.Coins) then profile.Coins = data.Coins end
 				if validInteger(data.Level) and data.Level >= 1 then profile.Level = data.Level end
+				profile.Inventory = loadInventory(data.Inventory)
 			end
 
 			if player.Parent ~= Players then return true end
@@ -74,8 +92,17 @@ local function saveProfile(player: Player): boolean
 	while saving[player] do task.wait() end
 	saving[player] = true
 
+	local inventorySnapshot: Inventory = {}
+	for itemId, owned in profile.Inventory do
+		if owned then inventorySnapshot[itemId] = true end
+	end
+
 	local key = "Player_" .. player.UserId
-	local data = { Coins = profile.Coins, Level = profile.Level }
+	local data = {
+		Coins = profile.Coins,
+		Level = profile.Level,
+		Inventory = inventorySnapshot,
+	}
 	local saved = false
 
 	for attempt = 1, MAX_ATTEMPTS do
@@ -109,8 +136,10 @@ Players.PlayerAdded:Connect(function(player)
 end)
 
 Players.PlayerRemoving:Connect(function(player)
-	task.spawn(saveProfile, player)
-	profiles[player] = nil
+	task.spawn(function()
+		saveProfile(player)
+		profiles[player] = nil
+	end)
 end)
 
 for _, player in Players:GetPlayers() do
@@ -119,7 +148,7 @@ end
 
 task.spawn(function()
 	while true do
-		task.wait(60)
+		task.wait(SAVE_INTERVAL_SECONDS)
 		for player in profiles do
 			task.spawn(saveProfile, player)
 		end
