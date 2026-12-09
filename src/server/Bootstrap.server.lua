@@ -15,6 +15,7 @@ require(Services:WaitForChild("PlayerDataService"))
 require(Services:WaitForChild("WorldService"))
 require(Services:WaitForChild("ParkourService"))
 require(Services:WaitForChild("PlotService"))
+require(Services:WaitForChild("ShopService"))
 
 local function onPlayerAdded(player: Player)
 	player.CharacterAdded:Connect(function(character)
